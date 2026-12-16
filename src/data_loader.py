@@ -68,6 +68,17 @@ test_ds = tf.keras.utils.image_dataset_from_directory(
 # 5. OPTIMIZE THE DATA PIPELINE
 # ==========================================
 
+data_augmentation = tf.keras.Sequential([
+    tf.keras.layers.RandomFlip("horizontal"),
+    tf.keras.layers.RandomRotation(0.1),
+    tf.keras.layers.RandomZoom(0.1),
+])
+
+train_ds = train_ds.map(
+    lambda images, labels: (data_augmentation(images, training=True), labels),
+    num_parallel_calls=AUTOTUNE
+)
+
 train_ds = train_ds.prefetch(buffer_size=AUTOTUNE)
 val_ds = val_ds.prefetch(buffer_size=AUTOTUNE)
 test_ds = test_ds.prefetch(buffer_size=AUTOTUNE)
